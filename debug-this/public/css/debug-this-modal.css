@@ -1,0 +1,242 @@
+/**
+ * Debug This - in-page debug window (frame: header, resize handle, loading bar).
+ *
+ * Every rule is scoped to #debug-this-modal so theme styles don't leak in
+ * and the window styles don't leak out. The mode list and the content are
+ * inside the iframe (Tailwind, public/src/embed.css); light and dark colours
+ * follow the data-theme attribute set by debug-this-modal.js.
+ */
+
+/* Reserve room at the bottom of the page so the window never hides content. */
+html.dtm-open {
+	padding-bottom: var(--dtm-height, 50vh);
+}
+
+#debug-this-modal {
+	/* Reset every inherited property coming from the theme. */
+	all: initial;
+
+	/* Palette, dark (custom properties are not touched by "all"). */
+	--dtm-page: #171717;
+	--dtm-surface-2: #262626;
+	--dtm-header: #0a0a0a;
+	--dtm-border: #404040;
+	--dtm-text: #e5e5e5;
+	--dtm-muted: #a3a3a3;
+	--dtm-accent: #60a5fa;
+	--dtm-handle: #737373;
+
+	/* Dark scrollbars and form controls. */
+	color-scheme: dark;
+	box-sizing: border-box;
+	display: none;
+	flex-direction: column;
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	/* Above the admin bar (99999). */
+	z-index: 100000;
+	height: 50vh;
+	background: var(--dtm-page);
+	color: var(--dtm-text);
+	font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	border-top: 1px solid var(--dtm-border);
+	box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* Light palette, same variables. */
+#debug-this-modal[data-theme="light"] {
+	--dtm-page: #f9fafb;
+	--dtm-surface-2: #f3f4f6;
+	--dtm-header: #fff;
+	--dtm-border: #e5e7eb;
+	--dtm-text: #1f2937;
+	--dtm-muted: #6b7280;
+	--dtm-accent: #2563eb;
+	--dtm-handle: #9ca3af;
+
+	color-scheme: light;
+}
+
+#debug-this-modal *,
+#debug-this-modal *::before,
+#debug-this-modal *::after {
+	box-sizing: border-box;
+}
+
+#debug-this-modal.is-open {
+	display: flex;
+}
+
+/* While dragging, the iframe must not swallow pointer events or select text. */
+#debug-this-modal.is-dragging {
+	user-select: none;
+}
+
+#debug-this-modal.is-dragging .dtm-frame {
+	pointer-events: none;
+}
+
+/* Drag handle on the top edge. */
+#debug-this-modal .dtm-resizer {
+	position: absolute;
+	top: -4px;
+	left: 0;
+	right: 0;
+	height: 9px;
+	cursor: ns-resize;
+	/* Stops the browser from scrolling the page while dragging on touch screens. */
+	touch-action: none;
+	z-index: 2;
+}
+
+#debug-this-modal .dtm-resizer::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 50%;
+	width: 48px;
+	height: 3px;
+	margin-left: -24px;
+	border-radius: 2px;
+	background: var(--dtm-handle);
+}
+
+#debug-this-modal .dtm-resizer:hover::after,
+#debug-this-modal .dtm-resizer:focus-visible::after,
+#debug-this-modal.is-dragging .dtm-resizer::after {
+	background: var(--dtm-accent);
+}
+
+#debug-this-modal .dtm-resizer:focus-visible {
+	outline: 2px solid var(--dtm-accent);
+	outline-offset: -2px;
+}
+
+/* Header */
+#debug-this-modal .dtm-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex: 0 0 auto;
+	padding: 0 8px 0 14px;
+	height: 36px;
+	background: var(--dtm-header);
+	border-bottom: 1px solid var(--dtm-border);
+	color: var(--dtm-text);
+}
+
+#debug-this-modal .dtm-mode:empty {
+	display: none;
+}
+
+#debug-this-modal .dtm-mode {
+	margin-left: 10px;
+	padding-left: 10px;
+	border-left: 1px solid var(--dtm-border);
+	color: var(--dtm-muted);
+}
+
+#debug-this-modal .dtm-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#debug-this-modal .dtm-btn {
+	display: inline-block;
+	padding: 2px 10px;
+	border: 0;
+	border-radius: 3px;
+	background: transparent;
+	color: var(--dtm-text);
+	font: inherit;
+	line-height: 22px;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+#debug-this-modal .dtm-btn:hover,
+#debug-this-modal .dtm-btn:focus-visible {
+	background: var(--dtm-surface-2);
+	color: var(--dtm-accent);
+}
+
+/* Theme toggle: the glyph shows the mode the click switches to. */
+#debug-this-modal .dtm-theme::before {
+	content: "\263E";
+}
+
+#debug-this-modal[data-theme="dark"] .dtm-theme::before {
+	content: "\2600";
+}
+
+#debug-this-modal .dtm-close {
+	font-size: 20px;
+	line-height: 22px;
+}
+
+/* Body: the content (iframe) fills it. */
+#debug-this-modal .dtm-body {
+	display: flex;
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+#debug-this-modal .dtm-main {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+#debug-this-modal .dtm-frame {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	/* Shown while the iframe loads, avoids a white flash. */
+	background: var(--dtm-page);
+}
+
+/* Thin animated bar shown while the iframe loads. */
+#debug-this-modal .dtm-progress {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 2px;
+	opacity: 0;
+	background: linear-gradient(90deg, transparent, var(--dtm-accent), transparent);
+	background-size: 50% 100%;
+	background-repeat: no-repeat;
+	pointer-events: none;
+	z-index: 1;
+}
+
+#debug-this-modal.is-loading .dtm-progress {
+	opacity: 1;
+	animation: dtm-slide 1s linear infinite;
+}
+
+@keyframes dtm-slide {
+	from {
+		background-position: -50% 0;
+	}
+
+	to {
+		background-position: 150% 0;
+	}
+}
+
+@media (max-width: 640px) {
+	#debug-this-modal .dtm-mode {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#debug-this-modal.is-loading .dtm-progress {
+		animation: none;
+	}
+}

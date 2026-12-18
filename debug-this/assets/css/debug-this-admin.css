@@ -1,0 +1,290 @@
+/**
+ * Debug This admin styles (Tools > Debug This > Configurations).
+ *
+ * Everything is scoped under .debug-this-config so nothing leaks into other admin screens.
+ * Colours are the WordPress admin palette. Logical properties (inline-start/end) keep the
+ * layout correct in right-to-left languages without a separate stylesheet.
+ */
+
+/* Layout of the page and of each file section. */
+/*
+ * The cards flow into exactly two columns, so each one is 50% of the container (minus the gap)
+ * and nothing is left empty on the right. A short card sits under another one instead of leaving
+ * a gap beside a tall card. The notice and the intro text span both columns.
+ */
+.debug-this-config {
+	column-count: 2;
+	column-gap: 24px;
+}
+
+/* Below the WordPress admin "small screen" breakpoint there is no room for two cards side by side. */
+@media (max-width: 782px) {
+	.debug-this-config {
+		column-count: 1;
+	}
+}
+
+.debug-this-config > :not(.debug-this-config__section) {
+	column-span: all;
+}
+
+/*
+ * The Configurations tab shows wp-config.php, .htaccess and the ini file as three separate cards.
+ * The shell wraps every tab in a white card, so on this tab that wrapper is made transparent
+ * (two classes beat the single-class utility styles) and each section draws its own card.
+ */
+.debug-this-tab.debug-this-tab-configurations {
+	padding: 0;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+
+.debug-this-config__section {
+	box-sizing: border-box;
+	/* A card is never split between two columns. */
+	break-inside: avoid;
+	margin: 0 0 24px;
+	padding: 24px;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.debug-this-config__section > h2 {
+	margin-block-start: 0;
+}
+
+/* The rows sit inside the card, separated from the heading by a single line. */
+.debug-this-config__rows {
+	border-block-start: 1px solid #f0f0f1;
+}
+
+.debug-this-config__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 12px 16px;
+	border-block-end: 1px solid #f0f0f1;
+}
+
+.debug-this-config__row:last-child {
+	border-block-end: 0;
+}
+
+.debug-this-config__label {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.debug-this-config__label .description {
+	margin: 4px 0 0;
+}
+
+.debug-this-config__name {
+	font-weight: 600;
+	margin-inline-end: 6px;
+}
+
+.debug-this-config__note {
+	color: #50575e;
+	font-style: italic;
+}
+
+.debug-this-config__control {
+	flex: 0 0 auto;
+	/* Anchor for the visually hidden checkbox, so focusing it does not scroll the page. */
+	position: relative;
+}
+
+/* Narrow screens: stack the label above its control. */
+@media (max-width: 600px) {
+	.debug-this-config__row {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+
+/*
+ * On/off switch.
+ *
+ * The real checkbox stays in the page (keyboard, screen readers and form posting keep working)
+ * but is visually hidden. The label right after it is drawn as the switch. The words On and Off
+ * are printed inside it, so the state never depends on colour alone.
+ */
+.debug-this-config .debug-this-switch__input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.debug-this-config .debug-this-switch {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	width: 72px;
+	height: 32px;
+	padding-inline: 8px;
+	border: 1px solid #8c8f94;
+	border-radius: 16px;
+	background: #f0f0f1;
+	color: #1d2327;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	user-select: none;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+/* The moving knob. */
+.debug-this-config .debug-this-switch::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 3px;
+	inset-inline-start: 3px;
+	box-sizing: border-box;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: #fff;
+	border: 1px solid #8c8f94;
+	transition: inset-inline-start 0.15s ease;
+}
+
+/* Off: the word sits on the side opposite to the knob. */
+.debug-this-config .debug-this-switch__text {
+	flex: 1 1 auto;
+	text-align: end;
+}
+
+.debug-this-config .debug-this-switch__text--on {
+	display: none;
+}
+
+/* On: blue background, knob moves to the other end, the word "On" replaces "Off". */
+.debug-this-config .debug-this-switch__input:checked + .debug-this-switch {
+	background: #2271b1;
+	border-color: #2271b1;
+	color: #fff;
+}
+
+.debug-this-config .debug-this-switch__input:checked + .debug-this-switch::before {
+	inset-inline-start: calc(100% - 27px);
+	border-color: #fff;
+}
+
+.debug-this-config .debug-this-switch__input:checked + .debug-this-switch .debug-this-switch__text {
+	text-align: start;
+}
+
+.debug-this-config .debug-this-switch__input:checked + .debug-this-switch .debug-this-switch__text--on {
+	display: block;
+}
+
+.debug-this-config .debug-this-switch__input:checked + .debug-this-switch .debug-this-switch__text--off {
+	display: none;
+}
+
+/* Keyboard focus ring (shown for keyboard use, not for mouse clicks). */
+.debug-this-config .debug-this-switch__input:focus-visible + .debug-this-switch {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 2px #fff;
+}
+
+/* Disabled (read-only constant or unsupported section). */
+.debug-this-config .debug-this-switch__input:disabled + .debug-this-switch {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+/* People who ask their system for less motion get no sliding. */
+@media (prefers-reduced-motion: reduce) {
+	.debug-this-config .debug-this-switch,
+	.debug-this-config .debug-this-switch::before {
+		transition: none;
+	}
+}
+
+/* Windows high contrast mode removes backgrounds, so keep the state visible with system colours. */
+@media (forced-colors: active) {
+	.debug-this-config .debug-this-switch {
+		border-color: ButtonText;
+	}
+
+	.debug-this-config .debug-this-switch::before {
+		background: ButtonText;
+		border-color: ButtonText;
+	}
+
+	.debug-this-config .debug-this-switch__input:checked + .debug-this-switch {
+		border-color: Highlight;
+	}
+
+	.debug-this-config .debug-this-switch__input:focus-visible + .debug-this-switch {
+		outline-color: Highlight;
+	}
+}
+
+/*
+ * Site Info tab: the sections (WordPress, Server, Theme, Plugins) are cards in a two-column grid.
+ * Cards on the same row stretch to the same height. Below the WordPress admin's own mobile
+ * breakpoint (782px) the grid collapses to a single column.
+ */
+.debug-this-tab.debug-this-tab-information {
+	padding: 0;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+
+/* The Download PDF form keeps its place above the grid. */
+.debug-this-tab-information > form {
+	margin: 0 0 24px;
+}
+
+.debug-this-info {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+}
+
+.debug-this-info__card {
+	box-sizing: border-box;
+	/* Lets long values (URLs, plugin names) wrap inside the card instead of widening the grid. */
+	min-width: 0;
+	padding: 24px;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.debug-this-info__card > h2 {
+	margin-block-start: 0;
+}
+
+.debug-this-info__card th {
+	width: 40%;
+}
+
+.debug-this-info__card td {
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 782px) {
+	.debug-this-info {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
